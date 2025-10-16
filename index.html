@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cómo conectar Gmail en n8n - Guía Profesional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4285f4 0%, #1a73e8 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><defs><radialGradient id="a" cx="50%" cy="0%" r="50%"><stop offset="0%" style="stop-color:rgba(255,255,255,0.1)"/><stop offset="100%" style="stop-color:rgba(255,255,255,0)"/></radialGradient></defs><ellipse cx="50" cy="0" rx="50" ry="20" fill="url(%23a)"/></svg>');
+            opacity: 0.1;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .step {
+            margin-bottom: 40px;
+            padding: 30px;
+            border-radius: 15px;
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #4285f4;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .step:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .step::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(66, 133, 244, 0.02) 0%, rgba(52, 168, 83, 0.02) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .step:hover::before {
+            opacity: 1;
+        }
+        
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(66, 133, 244, 0.3);
+        }
+        
+        .step h3 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .step-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .substeps {
+            margin-left: 20px;
+            border-left: 2px solid #e1e8ed;
+            padding-left: 20px;
+        }
+        
+        .substep {
+            margin-bottom: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+        
+        .substep:last-child {
+            border-bottom: none;
+        }
+        
+        .code-block {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Fira Code', monospace;
+            margin: 15px 0;
+            position: relative;
+            overflow-x: auto;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .code-block::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #4285f4, #34a853, #fbbc04, #ea4335);
+        }
+        
+        .highlight {
+            background: linear-gradient(120deg, rgba(66, 133, 244, 0.1) 0%, rgba(52, 168, 83, 0.1) 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            color: #1a73e8;
+        }
+        
+        .success-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #34a853 0%, #0f9d58 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(52, 168, 83, 0.3);
+        }
+        
+        .url-example {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: #495057;
+            margin: 10px 0;
+            word-break: break-all;
+        }
+        
+        .icon {
+            font-size: 1.2rem;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .footer p {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        
+        .tech-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: #6c757d;
+            padding: 5px 10px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 30px 20px;
+            }
+            
+            .step {
+                padding: 20px;
+                margin-bottom: 25px;
+            }
+            
+            .tech-stack {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+        }
+        
+        .floating-elements {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .floating-elements::before,
+        .floating-elements::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(66, 133, 244, 0.1) 0%, transparent 70%);
+            animation: float 6s ease-in-out infinite alternate;
+        }
+        
+        .floating-elements::before {
+            top: 10%;
+            left: -5%;
+            animation-delay: 0s;
+        }
+        
+        .floating-elements::after {
+            bottom: 10%;
+            right: -5%;
+            animation-delay: 3s;
+            background: radial-gradient(circle, rgba(52, 168, 83, 0.1) 0%, transparent 70%);
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            100% {
+                transform: translate(30px, -30px) rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-elements"></div>
+    <div class="container">
+        <div class="header">
+            <h1>🔑 Conectar Gmail en n8n</h1>
+            <p class="subtitle">Guía profesional paso a paso para configurar la integración</p>
+        </div>
+        
+        <div class="content">
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-number">1</div>
+                    <h3><span class="icon">☁️</span> Entra a Google Cloud Console</h3>
+                    
+                    <p style="margin-bottom: 15px;">Accede a la consola de Google Cloud en: <span class="highlight">https://console.cloud.google.com/</span></p>
+                    
+                    <div class="substeps">
+                        <div class="substep">
+                            <strong>•</strong> En la parte <span class="highlight">superior derecha</span>, haz clic en <strong>Consola</strong>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Luego, en la esquina <span class="highlight">superior izquierda</span>, haz clic en el ícono de los <strong>tres puntos (⋮)</strong> junto al selector de proyectos.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Selecciona <span class="highlight">My First Project</span> (o crea un proyecto nuevo, por ejemplo: "n8n Gmail").
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-number">2</div>
+                    <h3><span class="icon">🔌</span> Activa la API de Gmail</h3>
+                    
+                    <div class="substeps">
+                        <div class="substep">
+                            <strong>•</strong> Menú lateral → <span class="highlight">APIs and Services → Library</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Busca <span class="highlight">Gmail API</span> y haz clic en <strong>Habilitar</strong>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-number">3</div>
+                    <h3><span class="icon">🛡️</span> Configura la pantalla de consentimiento OAuth</h3>
+                    
+                    <div class="substeps">
+                        <div class="substep">
+                            <strong>•</strong> Menú → <span class="highlight">APIs and Services → OAuth consent screen</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Elige <span class="highlight">Usuarios externos</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Nombre de la app: pon algo como <strong>n8n Gmail</strong>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Selecciona tu correo donde lo pida.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Añade tu propio correo como <span class="highlight">usuario de prueba</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Guarda los cambios.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-number">4</div>
+                    <h3><span class="icon">🔐</span> Crea el Client ID y Client Secret</h3>
+                    
+                    <div class="substeps">
+                        <div class="substep">
+                            <strong>•</strong> Menú → <span class="highlight">APIs and Services → Credenciales</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Haz clic en <span class="highlight">Crear credenciales → ID de cliente OAuth</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Tipo de aplicación: <span class="highlight">Aplicación web</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> En <span class="highlight">URIs de redireccionamiento autorizados</span>, pega <strong>exactamente la URL que te muestra n8n</strong> en la credencial de Gmail, por ejemplo:
+                            
+                            <div class="code-block">
+http://localhost:5678/rest/oauth2-credential/callback
+                            </div>
+                            
+                            <div class="url-example">
+                                💡 Si usas n8n Cloud será algo como:<br>
+                                https://tu-subdominio.n8n.cloud/rest/oauth2-credential/callback
+                            </div>
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Haz clic en <strong>Crear</strong>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Copia el <span class="highlight">Client ID</span> y el <span class="highlight">Client Secret</span>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-number">5</div>
+                    <h3><span class="icon">⚙️</span> Vuelve a n8n</h3>
+                    
+                    <div class="substeps">
+                        <div class="substep">
+                            <strong>•</strong> Abre tu credencial de Gmail en n8n.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Selecciona <span class="highlight">OAuth2 (recomendado)</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Pega el <span class="highlight">Client ID</span> y el <span class="highlight">Client Secret</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> <strong>Guarda la credencial</strong>.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-content">
+                    <div class="step-number">6</div>
+                    <h3><span class="icon">🎯</span> Ahora sí aparece el botón</h3>
+                    
+                    <div class="substeps">
+                        <div class="substep">
+                            <strong>•</strong> Tras guardar, verás el botón <span class="highlight">Conectar (Sign in with Google)</span>.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Haz clic, elige tu cuenta de Gmail, acepta los permisos.
+                        </div>
+                        <div class="substep">
+                            <strong>•</strong> Si todo está bien → <span class="success-badge">✅ Conectado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>¡Listo!</strong> Ahora puedes usar Gmail en tus workflows de n8n de forma segura y profesional.</p>
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <span>🔗</span> Google Cloud
+                </div>
+                <div class="tech-item">
+                    <span>⚡</span> n8n
+                </div>
+                <div class="tech-item">
+                    <span>📧</span> Gmail API
+                </div>
+                <div class="tech-item">
+                    <span>🔐</span> OAuth2
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
